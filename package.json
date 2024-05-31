@@ -1,0 +1,19 @@
+{
+  "name": "object-tracker",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "vite build --watch"
+  },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "fomantic-ui": "^2.9.3",
+    "fomantic-ui-css": "^2.9.3",
+    "vue": "^3.4.21",
+    "vue-router": "^4.3.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "sass": "^1.77.4",
+    "vite": "^5.2.8"
+  }
+}
