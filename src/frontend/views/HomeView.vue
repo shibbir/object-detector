@@ -22,7 +22,7 @@ const upload = async() => {
 const destroy_file = async(public_id) => {
     if(confirm("Are you sure?")) {
         try {
-            await axios.delete(`/api/files/${public_id}`);
+            await axios.delete(`/api/files?public_id=${public_id}`);
             files.value = files.value.filter(file => file.public_id !== public_id);
         } catch(err) {
             console.error(err);

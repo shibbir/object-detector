@@ -1,4 +1,3 @@
-from typing import Final
 from dotenv import load_dotenv
 from ultralytics import YOLO
 from fastapi import FastAPI, UploadFile
@@ -12,7 +11,7 @@ load_dotenv()
 app = FastAPI()
 cloudinary.config(secure=True)
 
-CLOUDINARY_ASSET_FOLDER: Final[str] = "autonomous_driving"
+CLOUDINARY_ASSET_FOLDER = "autonomous_driving"
 
 @app.get("/api/files")
 async def get_files():
@@ -24,8 +23,8 @@ async def upload_file(file: UploadFile):
     response = upload(file.file, folder = CLOUDINARY_ASSET_FOLDER)
     return jsonable_encoder(response)
 
-@app.delete("/api/files/{public_id}")
-async def destroy_file(public_id):
+@app.delete("/api/files")
+async def destroy_file(public_id: str):
     destroy(public_id)
 
 @app.get("/api/analyze")
