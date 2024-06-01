@@ -28,21 +28,28 @@ async def destroy_file(public_id: str):
     destroy(public_id)
 
 @app.get("/api/analyze")
-async def analyze(public_id: str, algorithm: str):
+async def analyze(public_id: str, model_type: str):
     file = cloudinary.api.resource(public_id)
 
-    model = YOLO("yolov8n.yaml")
-    model = YOLO("yolov8n.pt")
+    model = YOLO(model_type)
+    model.train(data="coco8.yaml", epochs=3)
+    result = model.predict(file["secure_url"])
 
-    results = model.train(data="coco8.yaml", epochs=2)
-    results = model.val()
-    results = model(file["secure_url"])
+    output = []
 
-    success = model.export(format="onnx")
+    for box in result[0].boxes:
+        object_type = result[0].names[box.cls[0].item()]
+        coordinates = box.xyxy[0].tolist()
+
+        x1, y1, x2, y2 = [round(x) for x in coordinates]
+        output.append([
+            x1, y1, x2, y2, object_type
+        ])
 
     return {
-        "file": file,
-        "algorithm": algorithm
+        "file": file["secure_url"],
+        "model_type": model_type,
+        "output": output
     }
 
 app.mount("/", StaticFiles(directory="static", html=True), name="static")

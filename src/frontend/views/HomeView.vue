@@ -1,6 +1,6 @@
 <script setup>
-import { ref, onMounted } from "vue";
 import axios from "axios";
+import { ref, onMounted } from "vue";
 
 const file = ref(null);
 const files = ref([]);
@@ -48,6 +48,13 @@ onMounted(async () => {
 
         <div class="ui hidden divider"></div>
 
+        <div class="ui placeholder segment" v-if="!files.length">
+            <div class="ui icon header">
+                <i class="file outline icon"></i>
+                No files are uploaded yet.
+            </div>
+        </div>
+
         <div class="ui four stackable cards" v-if="files.length">
             <div class="ui card" v-for="item in files">
                 <div class="ui image">
@@ -60,7 +67,7 @@ onMounted(async () => {
                 </div>
                 <div class="extra content">
                     <div class="ui two buttons">
-                        <button type="button" class="ui basic green button">Analyze</button>
+                        <button type="button" class="ui basic green button" @click="$router.push('analyze')">Analyze</button>
                         <button type="button" class="ui basic red button" @click="destroy_file(item.public_id)">Discard</button>
                     </div>
                 </div>
