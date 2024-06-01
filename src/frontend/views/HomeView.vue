@@ -3,36 +3,28 @@ import axios from "axios";
 import { ref, onMounted } from "vue";
 
 const file = ref(null);
-const files = ref([]);
+const files = ref(null);
+
+onMounted(async () => {
+    files.value = (await axios.get("/api/files")).data.resources;
+});
 
 const upload = async() => {
     if(file.value.files[0]) {
         const formData = new FormData();
         formData.append('file', file.value.files[0]);
 
-        try {
-            const response = await axios.post("/api/files", formData);
-            files.value = [response.data, ...files.value];
-        } catch(err) {
-            console.error(err);
-        }
+        const response = await axios.post("/api/files", formData);
+        files.value = [response.data, ...files.value];
     }
 };
 
 const destroy_file = async(asset_id) => {
     if(confirm("Are you sure?")) {
-        try {
-            await axios.delete(`/api/files/${asset_id}`);
-            files.value = files.value.filter(file => file.asset_id !== asset_id);
-        } catch(err) {
-            console.error(err);
-        }
+        await axios.delete(`/api/files/${asset_id}`);
+        files.value = files.value.filter(file => file.asset_id !== asset_id);
     }
 };
-
-onMounted(async () => {
-    files.value = (await axios.get("/api/files")).data.resources;
-});
 </script>
 
 <template>
@@ -48,17 +40,34 @@ onMounted(async () => {
 
         <div class="ui hidden divider"></div>
 
-        <div class="ui placeholder segment" v-if="!files.length">
+        <div class="ui placeholder segment" v-if="files && !files.length">
             <div class="ui icon header">
                 <i class="file outline icon"></i>
                 No files are uploaded yet.
             </div>
         </div>
 
-        <div class="ui four stackable cards" v-if="files.length">
+        <div class="ui four stackable cards" v-if="!files">
+            <div class="ui card" v-for="i in 4">
+                <div class="image">
+                    <div class="ui placeholder">
+                        <div class="square image"></div>
+                    </div>
+                </div>
+                <div class="content">
+                    <div class="ui placeholder">
+                        <div class="meta">
+                            <div class="line"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ui four stackable cards" v-if="files && files.length">
             <div class="ui card" v-for="item in files">
-                <div class="ui image">
-                    <img v-bind:src="item.secure_url">
+                <div class="image">
+                    <img :src="item.secure_url">
                 </div>
                 <div class="content">
                     <div class="meta">

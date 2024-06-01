@@ -12,11 +12,11 @@ This application requires [Cloudinary](https://cloudinary.com/), which is a Soft
 CLOUDINARY_URL=<value>
 ```
 
-## Install dependencies and application bootstrapping
-> You need to have [Python](https://www.python.org) and [pNpM](https://pnpm.io) installed on your machine before running the followings:
+## Install dependencies and bootstrap the application
+> You need to have [Python](https://www.python.org), [Node.js](https://nodejs.org) and [pNpM](https://pnpm.io) installed on your machine before running the followings:
 
 ```bash
-# Install backend dependencies
+# install backend dependencies
 $ pip install python-dotenv fastapi cloudinary ultralytics
 
 # install frontend dependencies

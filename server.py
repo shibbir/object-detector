@@ -35,21 +35,22 @@ async def destroy_file(asset_id: str):
     destroy(file["public_id"])
 
 @app.get("/api/analyze/{asset_id}")
-async def analyze(asset_id: str, model_type: str):
+async def analyze(asset_id: str, algorithm: str):
     file = cloudinary.api.resource_by_asset_id(asset_id)
     predicted_file = f"{file["asset_id"]}-predicted.jpg"
 
-    model = YOLO(model_type)
-    model.train(data="coco8.yaml", epochs=3)
+    if(algorithm == "YOLOv8"):
+        model = YOLO("yolov8n.pt")
+        model.train(data="coco8.yaml", epochs=3)
 
-    results = model([file["secure_url"]])
-    results[0].save(filename=predicted_file)
+        results = model([file["secure_url"]])
+        results[0].save(filename=predicted_file)
 
-    shutil.copyfile(predicted_file, f"static/{predicted_file}")
-    os.remove(predicted_file)
+        shutil.copyfile(predicted_file, f"static/{predicted_file}")
+        os.remove(predicted_file)
 
     return {
-        "model_type": model_type,
+        "algorithm": algorithm,
         "original_file": file["secure_url"],
         "predicted_file": predicted_file
     }

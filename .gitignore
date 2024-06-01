@@ -160,8 +160,8 @@ cython_debug/
 #.idea/
 
 # YOLO
-datasets
-runs
+datasets/
+runs/
 *.pt
 
 # Logs
