@@ -32,7 +32,7 @@ async def get_file(asset_id: str):
 @app.delete("/api/files/{asset_id}")
 async def destroy_file(asset_id: str):
     file = cloudinary.api.resource_by_asset_id(asset_id)
-    destroy(file.public_id)
+    destroy(file["public_id"])
 
 @app.get("/api/analyze/{asset_id}")
 async def analyze(asset_id: str, model_type: str):
