@@ -10,7 +10,8 @@ const router = createRouter({
             component: HomeView
         },
         {
-            path: "/analyze",
+            name: "analyze",
+            path: "/analyze/:id",
             component: AnalyzeView
         }
     ]

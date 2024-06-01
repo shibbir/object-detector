@@ -19,11 +19,11 @@ const upload = async() => {
     }
 };
 
-const destroy_file = async(public_id) => {
+const destroy_file = async(asset_id) => {
     if(confirm("Are you sure?")) {
         try {
-            await axios.delete(`/api/files?public_id=${public_id}`);
-            files.value = files.value.filter(file => file.public_id !== public_id);
+            await axios.delete(`/api/files/${asset_id}`);
+            files.value = files.value.filter(file => file.asset_id !== asset_id);
         } catch(err) {
             console.error(err);
         }
@@ -67,8 +67,8 @@ onMounted(async () => {
                 </div>
                 <div class="extra content">
                     <div class="ui two buttons">
-                        <button type="button" class="ui basic green button" @click="$router.push('analyze')">Analyze</button>
-                        <button type="button" class="ui basic red button" @click="destroy_file(item.public_id)">Discard</button>
+                        <button type="button" class="ui basic green button" @click="$router.push({ name: 'analyze', params: { id: item.asset_id }})">Analyze</button>
+                        <button type="button" class="ui basic red button" @click="destroy_file(item.asset_id)">Discard</button>
                     </div>
                 </div>
             </div>
