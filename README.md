@@ -13,11 +13,11 @@ CLOUDINARY_URL=<value>
 ```
 
 ## Install dependencies and bootstrap the application
-> You need to have [Python](https://www.python.org), [Node.js](https://nodejs.org) and [pNpM](https://pnpm.io) installed on your machine before running the followings:
+> You need to have [Python 3.10+](https://www.python.org), [Node.js](https://nodejs.org) and [pNpM](https://pnpm.io) installed on your machine before running the followings:
 
 ```bash
 # install backend dependencies
-$ pip install python-dotenv fastapi cloudinary ultralytics
+$ pip install -r requirements.txt
 
 # install frontend dependencies
 $ pnpm install
