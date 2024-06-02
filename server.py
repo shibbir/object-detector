@@ -47,8 +47,6 @@ async def analyze(asset_id: str, algorithm: str):
         results = model([file["secure_url"]])
         results[0].save(filename=predicted_file)
 
-        print(results[0].boxes.xyxyn)
-
         shutil.copyfile(predicted_file, f"static/{predicted_file}")
         os.remove(predicted_file)
 
