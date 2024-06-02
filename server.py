@@ -4,6 +4,7 @@ import cloudinary
 import cloudinary.api
 from cloudinary.uploader import upload, destroy
 from ultralytics import YOLO
+from ultralytics import RTDETR
 from dotenv import load_dotenv
 from fastapi import FastAPI, UploadFile
 from fastapi.staticfiles import StaticFiles
@@ -46,6 +47,14 @@ async def analyze(asset_id: str, algorithm: str):
         results = model([file["secure_url"]])
         results[0].save(filename=predicted_file)
 
+        shutil.copyfile(predicted_file, f"static/{predicted_file}")
+        os.remove(predicted_file)
+
+    if(algorithm == "RTDETR"):
+        model = RTDETR("rtdetr-l.pt")
+        model.train(data="coco8.yaml", epochs=3)
+        results = model([file["secure_url"]])
+        results[0].save(filename=predicted_file)
         shutil.copyfile(predicted_file, f"static/{predicted_file}")
         os.remove(predicted_file)
 
