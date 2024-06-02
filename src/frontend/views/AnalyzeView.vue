@@ -33,6 +33,7 @@ const analyze = async() => {
             <div class="ui label">Object Detection Algorithm</div>
             <select class="ui dropdown" v-model="algorithm">
                 <option :value="`YOLOv8`">YOLOv8</option>
+                <option :value="`RTDETR`">RTDETR</option>
             </select>
             <button class="ui green button" @click="analyze()">Analyze</button>
         </div>
