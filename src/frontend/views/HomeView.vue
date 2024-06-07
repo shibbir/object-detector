@@ -23,7 +23,7 @@ onMounted(async () => {
 const upload = async() => {
     if(file.value.files[0]) {
         const formData = new FormData();
-        formData.append('file', file.value.files[0]);
+        formData.append("file", file.value.files[0]);
 
         axios.post("/api/files", formData).then(function(response) {
             files.value = [response.data, ...files.value];
@@ -41,13 +41,18 @@ const destroy_file = async(asset_id) => {
 
 <template>
     <div class="ui raised segment">
-        <h3 class="ui header">Upload new or select from the list below to perform the analysis.</h3>
+        <h3 class="ui header">Upload new or select from the list to perform the analysis.</h3>
 
         <div class="ui hidden divider"></div>
 
         <div class="ui file input">
-            <input type="file" ref="file" accept="image/*,video/*" />
+            <input type="file" ref="file" accept="image/png,image/jpg,image/jpeg,image/webp,video/avi,video/mkv,video/mp4" />
             <button class="ui primary button" @click="upload()">Upload</button>
+        </div>
+        <div class="ui info small message">
+            <div class="header">
+                Supported MIME Types: image/png, image/jpg, image/jpeg, image/webp, video/avi, video/mkv, video/mp4
+            </div>
         </div>
 
         <div class="ui hidden divider"></div>

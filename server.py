@@ -59,7 +59,7 @@ async def analyze(asset_id: str, algorithm: str):
 
     if(file["resource_type"] == "video"):
         results = model.track(file["secure_url"], conf=0.6, iou=0.5, save=True, project="static", name=file["asset_id"])
-        response = upload(f"static/{file["asset_id"]}/{file["public_id"].split("/")[1]}.avi", folder = "autonomous_driving/results", resource_type = "video", format="mp4")
+        response = upload(f"static/{file["asset_id"]}/{file["public_id"].split("/")[1]}.avi", folder = "output", resource_type = "video", format="mp4")
         predicted_file = response["secure_url"]
         os.remove(f"{file["public_id"].split("/")[1]}.{file["format"]}")
 
