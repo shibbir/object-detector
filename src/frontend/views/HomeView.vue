@@ -1,12 +1,23 @@
 <script setup>
 import axios from "axios";
-import { ref, onMounted } from "vue";
+import { ref, onMounted, nextTick } from "vue";
+import cloudinary from "cloudinary-video-player";
 
 const file = ref(null);
 const files = ref(null);
 
 onMounted(async () => {
-    files.value = (await axios.get("/api/files")).data.resources;
+    files.value = (await axios.get("/api/files")).data;
+
+    await nextTick();
+
+    cloudinary.videoPlayers(".cld-video-player", {
+        cloudName: import.meta.env.VITE_CLOUDINARY_CLOUD_NAME,
+        muted: true,
+        showLogo: false,
+        hideContextMenu: true,
+        cloudinaryAnalytics: false
+    });
 });
 
 const upload = async() => {
@@ -14,8 +25,9 @@ const upload = async() => {
         const formData = new FormData();
         formData.append('file', file.value.files[0]);
 
-        const response = await axios.post("/api/files", formData);
-        files.value = [response.data, ...files.value];
+        axios.post("/api/files", formData).then(function(response) {
+            files.value = [response.data, ...files.value];
+        });
     }
 };
 
@@ -34,7 +46,7 @@ const destroy_file = async(asset_id) => {
         <div class="ui hidden divider"></div>
 
         <div class="ui file input">
-            <input type="file" ref="file" />
+            <input type="file" ref="file" accept="image/*,video/*" />
             <button class="ui primary button" @click="upload()">Upload</button>
         </div>
 
@@ -67,11 +79,37 @@ const destroy_file = async(asset_id) => {
         <div class="ui four stackable cards" v-if="files && files.length">
             <div class="ui card" v-for="item in files">
                 <div class="image">
-                    <img :src="item.secure_url">
+                    <img :src="item.secure_url" v-if="item.resource_type === 'image'">
+                    <video
+                        controls
+                        class="cld-video-player cld-fluid"
+                        :data-cld-public-id="item.public_id"
+                        v-if="item.resource_type === 'video'">
+                    </video>
                 </div>
                 <div class="content">
-                    <div class="meta">
-                        Uploaded At: {{ item.created_at }}
+                    <div class="ui small feed">
+                        <div class="event">
+                            <div class="content">
+                                <div class="summary">
+                                    Media Type: {{ item.resource_type }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="event">
+                            <div class="content">
+                                <div class="summary">
+                                    File Extension: {{ item.format }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="event">
+                            <div class="content">
+                                <div class="summary">
+                                    Uploaded At: {{ item.created_at }}
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="extra content">

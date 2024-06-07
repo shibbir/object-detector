@@ -10,6 +10,7 @@ This application requires [Cloudinary](https://cloudinary.com/), which is a Soft
 
 ```bash
 CLOUDINARY_URL=<value>
+VITE_CLOUDINARY_CLOUD_NAME=<value>
 ```
 
 ## Install dependencies and bootstrap the application
