@@ -34,14 +34,16 @@ const analyze = async() => {
         analysing.value = false;
         await nextTick();
 
-        cloudinary.videoPlayer("player", {
-            cloudName: import.meta.env.VITE_CLOUDINARY_CLOUD_NAME,
-            muted: true,
-            showLogo: false,
-            hideContextMenu: true,
-            cloudinaryAnalytics: false,
-            source: data.predicted_file
-        });
+        if(analysis.value.resource_type === "video") {
+            cloudinary.videoPlayer("player", {
+                cloudName: import.meta.env.VITE_CLOUDINARY_CLOUD_NAME,
+                muted: true,
+                showLogo: false,
+                hideContextMenu: true,
+                cloudinaryAnalytics: false,
+                source: data.predicted_file
+            });
+        }
     });
 };
 </script>
@@ -57,6 +59,7 @@ const analyze = async() => {
             <select class="ui dropdown" v-model="algorithm">
                 <option :value="`YOLOv8`">YOLOv8</option>
                 <option :value="`RT-DETR`">RT-DETR</option>
+                <option :value="`YOLO-World`">YOLO-World</option>
             </select>
             <button class="ui green button" @click="analyze()">Analyze</button>
         </div>
