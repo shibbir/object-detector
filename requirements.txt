@@ -1,6 +1,7 @@
 cloudinary==1.40.0
 fastapi==0.111.0
 onnxruntime==1.18.0
+openvino==2024.1.0
 python-dotenv==1.0.1
 python-multipart==0.0.9
 ultralytics==8.2.28
