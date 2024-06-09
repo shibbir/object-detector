@@ -1,5 +1,6 @@
 cloudinary==1.40.0
 fastapi==0.111.0
+onnx==1.16.1
 onnxruntime==1.18.0
 openvino==2024.1.0
 python-dotenv==1.0.1

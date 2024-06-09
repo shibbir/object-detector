@@ -1,4 +1,3 @@
-import "cloudinary-video-player/cld-video-player.min.css";
 import "fomantic-ui-css/semantic.min.css";
 
 import { createApp } from "vue";

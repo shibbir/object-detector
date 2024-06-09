@@ -1,23 +1,12 @@
 <script setup>
 import axios from "axios";
-import { ref, onMounted, nextTick } from "vue";
-import cloudinary from "cloudinary-video-player";
+import { ref, onMounted } from "vue";
 
 const file = ref(null);
 const files = ref(null);
 
 onMounted(async () => {
     files.value = (await axios.get("/api/files")).data;
-
-    await nextTick();
-
-    cloudinary.videoPlayers(".cld-video-player", {
-        cloudName: import.meta.env.VITE_CLOUDINARY_CLOUD_NAME,
-        muted: true,
-        showLogo: false,
-        hideContextMenu: true,
-        cloudinaryAnalytics: false
-    });
 });
 
 const upload = async() => {
@@ -83,21 +72,29 @@ const destroy_file = async(asset_id) => {
 
         <div class="ui four stackable cards" v-if="files && files.length">
             <div class="ui card" v-for="item in files">
-                <div class="image">
-                    <img :src="item.secure_url" v-if="item.resource_type === 'image'">
-                    <video
-                        controls
-                        class="cld-video-player cld-fluid"
-                        :data-cld-public-id="item.public_id"
-                        v-if="item.resource_type === 'video'">
-                    </video>
+                <div class="image" v-if="item.resource_type === 'image'">
+                    <img :src="item.secure_url">
                 </div>
+                <video
+                    muted
+                    controls
+                    :src="item.secure_url"
+                    v-if="item.resource_type === 'video'"
+                    style="height: auto; width: 100%;">
+                </video>
                 <div class="content">
                     <div class="ui small feed">
                         <div class="event">
                             <div class="content">
                                 <div class="summary">
-                                    Media Type: {{ item.resource_type }}
+                                    File Id: {{ item.asset_id }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="event">
+                            <div class="content">
+                                <div class="summary">
+                                    File Type: {{ item.resource_type }}
                                 </div>
                             </div>
                         </div>

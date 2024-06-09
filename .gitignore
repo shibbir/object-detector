@@ -162,6 +162,7 @@ cython_debug/
 # YOLO OUTPUT
 datasets/
 runs/
+rtdetr-l_openvino_model/
 rtdetr-x_openvino_model/
 *.pt
 *.onnx
