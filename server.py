@@ -1,3 +1,4 @@
+import cv2
 import uuid
 import os, shutil
 from dotenv import load_dotenv
@@ -35,8 +36,9 @@ async def destroy_file(asset_id: str):
 
 @app.get("/api/analyze/{asset_id}")
 async def analyze(asset_id: str, algorithm: str, model_type: str, conf: float, iou: float):
-    file = cloudinary.api.resource_by_asset_id(asset_id)
-    predicted_file = None
+    source_file = cloudinary.api.resource_by_asset_id(asset_id)
+    output_file = None
+    predictions = []
 
     if algorithm == "YOLOv8":
         model = YOLO(f"{model_type}.pt")
@@ -53,24 +55,49 @@ async def analyze(asset_id: str, algorithm: str, model_type: str, conf: float, i
         # model.export(format="openvino")
         # model = YOLOWorld(f"{model_type}_openvino_model/")
 
-    if(file["resource_type"] == "image"):
-        predicted_file = f"{uuid.uuid4()}.jpg"
-        results = model([file["secure_url"]], conf=conf, iou=iou)
-        results[0].save(filename=predicted_file)
-        shutil.copy(predicted_file, "static/")
-        os.remove(predicted_file)
+    if(source_file["resource_type"] == "image"):
+        output_file = f"{uuid.uuid4()}.jpg"
+        results = model([source_file["secure_url"]], conf=conf, iou=iou)
+        results[0].save(filename=output_file)
+        shutil.copy(output_file, "static/")
+        os.remove(output_file)
 
-    if(file["resource_type"] == "video"):
-        results = model.track(file["secure_url"], conf=conf, iou=iou, save=True, project="static", name=file["asset_id"])
-        response = upload(f"static/{file['asset_id']}/{file['public_id'].split('/')[1]}.avi", folder="output", resource_type="video", format="mp4")
-        predicted_file = response["secure_url"]
-        os.remove(f"{file['public_id'].split('/')[1]}.{file['format']}")
+    if(source_file["resource_type"] == "video"):
+        # cap = cv2.VideoCapture(source_file["secure_url"])
+        # while True:
+        #     success, frame = cap.read()
+        #     if success:
+        #         results = model(frame, conf=conf, iou=iou)
+        #         for box in results[0].boxes:
+        #             predictions.append({
+        #                 "object_type": results[0].names[box.cls[0].item()],
+        #                 "probability": round(box.conf[0].item(), 2),
+        #                 "coordinates": box.xyxy[0].tolist()
+        #             })
+        #     else:
+        #         break
+        results = model.track(source_file["secure_url"], conf=conf, iou=iou, save=True, project="static", name=source_file["asset_id"])
+        response = upload(f"static/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.avi", folder="output", resource_type="video")
+        output_file = response["secure_url"].replace("avi", "mp4")
+        os.remove(f"{source_file['public_id'].split('/')[1]}.{source_file['format']}")
+
+    for box in results[0].boxes:
+        predictions.append({
+            "object_type": results[0].names[box.cls[0].item()],
+            "probability": round(box.conf[0].item(), 2),
+            "coordinates": box.xyxy[0].tolist()
+        })
 
     return {
-        "algorithm": algorithm,
-        "model": model_type,
-        "resource_type": file["resource_type"],
-        "predicted_file": predicted_file
+        "settings": {
+            "algorithm": algorithm,
+            "model": model_type,
+            "conf": conf,
+            "iou": iou
+        },
+        "predictions": predictions,
+        "resource_type": source_file["resource_type"],
+        "output_file": output_file
     }
 
 app.mount("/", StaticFiles(directory="static", html=True), name="static")

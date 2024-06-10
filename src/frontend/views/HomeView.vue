@@ -29,19 +29,24 @@ const destroy_file = async(asset_id) => {
 </script>
 
 <template>
-    <div class="ui raised segment">
-        <h3 class="ui header">Upload new or select from the list to perform the analysis.</h3>
+    <h2 class="ui top attached header">
+        <i class="robot icon"></i>
+        <div class="content">Object Detector</div>
+    </h2>
+
+    <div class="ui attached raised segment">
+        <div class="ui info small message">
+            <div class="header">
+                <p>Upload new or select from the list to perform the analysis.</p>
+                Supported MIME Types: image/png, image/jpg, image/jpeg, image/webp, video/avi, video/mkv, video/mp4
+            </div>
+        </div>
 
         <div class="ui hidden divider"></div>
 
         <div class="ui file input">
             <input type="file" ref="file" accept="image/png,image/jpg,image/jpeg,image/webp,video/avi,video/mkv,video/mp4" />
             <button class="ui primary button" @click="upload()">Upload</button>
-        </div>
-        <div class="ui info small message">
-            <div class="header">
-                Supported MIME Types: image/png, image/jpg, image/jpeg, image/webp, video/avi, video/mkv, video/mp4
-            </div>
         </div>
 
         <div class="ui hidden divider"></div>

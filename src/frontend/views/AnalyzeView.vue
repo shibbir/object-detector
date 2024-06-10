@@ -1,7 +1,7 @@
 <script setup>
 import axios from "axios";
 import { useRoute } from "vue-router";
-import { ref, onMounted } from "vue";
+import { ref, onMounted, reactive } from "vue";
 
 const route = useRoute();
 const original_file = ref(null);
@@ -11,6 +11,73 @@ const algorithm = ref(null);
 const model = ref(null);
 const conf = ref(0.5);
 const iou = ref(0.5);
+
+const pie_chart = reactive({
+    chart: { type: "pie" },
+    title: { text: "Object Classification" },
+    xAxis: {
+        categories: ["person", "bicycle", "car", "motorcycle", "airplane", "bus", "train", "truck", "boat"],
+        title: {
+            text: null
+        },
+        gridLineWidth: 1,
+        lineWidth: 0
+    },
+    plotOptions: {
+        bar: {
+            borderRadius: "50%",
+            dataLabels: {
+                enabled: true
+            },
+            groupPadding: 0
+        }
+    },
+    series: [{
+        name: "Confidence Score",
+        data: []
+    }],
+    credits: { enabled: false },
+    legend: { enabled: false }
+});
+
+const bar_chart = reactive({
+    chart: { type: "bar" },
+    title: { text: "Object Classification with Confidence Score" },
+    xAxis: {
+        categories: [],
+        title: {
+            text: null
+        },
+        gridLineWidth: 1,
+        lineWidth: 0
+    },
+    yAxis: {
+        min: 0,
+        title: {
+            text: "Probability",
+            align: "high"
+        },
+        labels: {
+            overflow: "justify"
+        },
+        gridLineWidth: 0
+    },
+    plotOptions: {
+        bar: {
+            borderRadius: "50%",
+            dataLabels: {
+                enabled: true
+            },
+            groupPadding: 0
+        }
+    },
+    series: [{
+        name: "Confidence Score",
+        data: []
+    }],
+    credits: { enabled: false },
+    legend: { enabled: false }
+});
 
 const algorithms = [
     {
@@ -57,18 +124,34 @@ const analyze = async() => {
     axios.get(`/api/analyze/${route.params.id}?algorithm=${algorithm.value}&model_type=${model.value}&conf=${conf.value}&iou=${iou.value}`).then(async ({ data }) => {
         analysis.value = data;
         analysing.value = false;
+
+        pie_chart.series[0].data = [];
+        bar_chart.xAxis.categories = [];
+        bar_chart.series[0].data = [];
+
+        data.predictions.forEach(p => {
+            pie_chart.series[0].data.push({
+                name: p.object_type,
+                y: p.probability
+            });
+
+            bar_chart.xAxis.categories.push(p.object_type);
+            bar_chart.series[0].data.push(p.probability);
+        });
     });
 };
 </script>
 
 <template>
-    <div class="ui raised segment">
-        <div class="ui compact message positive icon" v-if="original_file">
-            <i class="icon" :class="original_file.resource_type === 'image' ? 'image' : 'video'"></i>
+    <h2 class="ui top attached header">
+        <i class="robot icon"></i>
+        <div class="content">Object Detector</div>
+    </h2>
+
+    <div class="ui raised attached segment">
+        <div class="ui message positive">
             <div class="content">
-                <p>File Id: <b>{{ original_file.asset_id }}</b></p>
-                <p>File Type: <b>{{ original_file.resource_type }}</b></p>
-                <p>File Extension: <b>{{ original_file.format }}</b></p>
+                <p>Please select from a pretrained model below for the analysis.</p>
             </div>
         </div>
 
@@ -136,15 +219,25 @@ const analyze = async() => {
                         <template v-if="analysing"><i class="cog loading icon"></i>Analysing...</template>
                     </div>
                 </div>
-                <img class="ui fluid image" v-if="!analysing && analysis && analysis.resource_type === 'image'" :src="`/${analysis.predicted_file}`">
+                <img class="ui fluid image" v-if="!analysing && analysis && analysis.resource_type === 'image'" :src="`/${analysis.output_file}`">
                 <video
                     muted
                     controls
                     class="ui container"
-                    :src="analysis.predicted_file"
+                    :src="analysis.output_file"
                     v-if="!analysing && analysis && analysis.resource_type === 'video'">
                 </video>
             </div>
         </div>
     </div>
+
+    <template v-if="!analysing && analysis && analysis.resource_type === 'image'">
+        <div class="ui raised segment">
+            <highcharts :options="pie_chart"></highcharts>
+        </div>
+
+        <div class="ui raised segment">
+            <highcharts :options="bar_chart"></highcharts>
+        </div>
+    </template>
 </template>
