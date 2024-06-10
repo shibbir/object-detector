@@ -1,3 +1,4 @@
+import uuid
 import os, shutil
 from dotenv import load_dotenv
 import cloudinary, cloudinary.api
@@ -5,7 +6,6 @@ from cloudinary.uploader import upload, destroy
 from ultralytics import YOLO, RTDETR, YOLOWorld
 from fastapi import FastAPI, UploadFile
 from fastapi.staticfiles import StaticFiles
-from fastapi.encoders import jsonable_encoder
 
 load_dotenv()
 app = FastAPI()
@@ -16,7 +16,7 @@ CLOUDINARY_ASSET_FOLDER = "autonomous_driving"
 @app.post("/api/files")
 async def upload_file(file: UploadFile):
     response = upload(file.file, folder=CLOUDINARY_ASSET_FOLDER, resource_type="video" if "video" in file.content_type else "image")
-    return jsonable_encoder(response)
+    return response
 
 @app.get("/api/files")
 async def get_files():
@@ -54,7 +54,7 @@ async def analyze(asset_id: str, algorithm: str, model_type: str, conf: float, i
         # model = YOLOWorld(f"{model_type}_openvino_model/")
 
     if(file["resource_type"] == "image"):
-        predicted_file = f"{file['asset_id']}-predicted.jpg"
+        predicted_file = f"{uuid.uuid4()}.jpg"
         results = model([file["secure_url"]], conf=conf, iou=iou)
         results[0].save(filename=predicted_file)
         shutil.copy(predicted_file, "static/")
