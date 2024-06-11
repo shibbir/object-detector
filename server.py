@@ -76,7 +76,7 @@ async def analyze(asset_id: str, algorithm: str, model_type: str, conf: float, i
         #             })
         #     else:
         #         break
-        results = model.track(source_file["secure_url"], conf=conf, iou=iou, save=True, project="static", name=source_file["asset_id"])
+        results = model(source_file["secure_url"], conf=conf, iou=iou, save=True, project="static", name=source_file["asset_id"])
         response = upload(f"static/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.avi", folder="output", resource_type="video")
         output_file = response["secure_url"].replace("avi", "mp4")
         os.remove(f"{source_file['public_id'].split('/')[1]}.{source_file['format']}")

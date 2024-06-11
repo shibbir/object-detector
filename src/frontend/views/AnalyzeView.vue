@@ -15,23 +15,6 @@ const iou = ref(0.5);
 const pie_chart = reactive({
     chart: { type: "pie" },
     title: { text: "Object Classification" },
-    xAxis: {
-        categories: ["person", "bicycle", "car", "motorcycle", "airplane", "bus", "train", "truck", "boat"],
-        title: {
-            text: null
-        },
-        gridLineWidth: 1,
-        lineWidth: 0
-    },
-    plotOptions: {
-        bar: {
-            borderRadius: "50%",
-            dataLabels: {
-                enabled: true
-            },
-            groupPadding: 0
-        }
-    },
     series: [{
         name: "Confidence Score",
         data: []
@@ -231,7 +214,7 @@ const analyze = async() => {
         </div>
     </div>
 
-    <template v-if="!analysing && analysis && analysis.resource_type === 'image'">
+    <template v-if="!analysing && analysis">
         <div class="ui raised segment">
             <highcharts :options="pie_chart"></highcharts>
         </div>
