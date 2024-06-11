@@ -4,6 +4,7 @@ import { ref, onMounted } from "vue";
 
 const file = ref(null);
 const files = ref(null);
+const uploading = ref(false);
 
 onMounted(async () => {
     files.value = (await axios.get("/api/files")).data;
@@ -11,10 +12,13 @@ onMounted(async () => {
 
 const upload = async() => {
     if(file.value.files[0]) {
+        uploading.value = true;
+
         const formData = new FormData();
         formData.append("file", file.value.files[0]);
 
         axios.post("/api/files", formData).then(function(response) {
+            uploading.value = false;
             files.value = [response.data, ...files.value];
         });
     }
@@ -46,7 +50,7 @@ const destroy_file = async(asset_id) => {
 
         <div class="ui file input">
             <input type="file" ref="file" accept="image/png,image/jpg,image/jpeg,image/webp,video/avi,video/mkv,video/mp4" />
-            <button class="ui primary button" @click="upload()">Upload</button>
+            <button class="ui primary button" :class="{ loading: uploading }" @click="upload()">Upload</button>
         </div>
 
         <div class="ui hidden divider"></div>

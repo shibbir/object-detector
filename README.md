@@ -12,8 +12,6 @@ CLOUDINARY_URL=<value>
 VITE_CLOUDINARY_CLOUD_NAME=<value>
 ```
 
-## [Optional] Virtual Environment
-
 ## Install dependencies and bootstrap the application
 > You need to have [Python 3.11](https://www.python.org), [Node.js](https://nodejs.org) and [pNpM](https://pnpm.io) installed on your machine before running the followings:
 
