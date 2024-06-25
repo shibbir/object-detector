@@ -7,7 +7,7 @@ const files = ref(null);
 const uploading = ref(false);
 
 onMounted(async () => {
-    files.value = (await axios.get("/api/files")).data;
+    files.value = (await axios.get(`${import.meta.env.VITE_OBJECT_DETECTOR_SERVICE_URL}/api/files`)).data;
 });
 
 const upload = async() => {
@@ -17,7 +17,7 @@ const upload = async() => {
         const formData = new FormData();
         formData.append("file", file.value.files[0]);
 
-        axios.post("/api/files", formData).then(function(response) {
+        axios.post(`${import.meta.env.VITE_OBJECT_DETECTOR_SERVICE_URL}/api/files`, formData).then(function(response) {
             uploading.value = false;
             files.value = [response.data, ...files.value];
         });
@@ -26,7 +26,7 @@ const upload = async() => {
 
 const destroy_file = async(asset_id) => {
     if(confirm("Are you sure?")) {
-        await axios.delete(`/api/files/${asset_id}`);
+        await axios.delete(`${import.meta.env.VITE_OBJECT_DETECTOR_SERVICE_URL}/api/files/${asset_id}`);
         files.value = files.value.filter(file => file.asset_id !== asset_id);
     }
 };

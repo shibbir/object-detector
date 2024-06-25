@@ -95,7 +95,7 @@ const algorithms = [
 ];
 
 onMounted(async () => {
-    original_file.value = (await axios.get(`/api/files/${route.params.id}`)).data;
+    original_file.value = (await axios.get(`${import.meta.env.VITE_OBJECT_DETECTOR_SERVICE_URL}/api/files/${route.params.id}`)).data;
 });
 
 const analyze = async() => {
@@ -104,7 +104,7 @@ const analyze = async() => {
     analysing.value = true;
     analysis.value = null;
 
-    axios.get(`/api/analyze/${route.params.id}?algorithm=${algorithm.value}&model_type=${model.value}&conf=${conf.value}&iou=${iou.value}`).then(async ({ data }) => {
+    axios.get(`${import.meta.env.VITE_OBJECT_DETECTOR_SERVICE_URL}/api/analyze/${route.params.id}?algorithm=${algorithm.value}&model_type=${model.value}&conf=${conf.value}&iou=${iou.value}`).then(async ({ data }) => {
         analysis.value = data;
         analysing.value = false;
 
@@ -202,7 +202,7 @@ const analyze = async() => {
                         <template v-if="analysing"><i class="cog loading icon"></i>Analysing...</template>
                     </div>
                 </div>
-                <img class="ui fluid image" v-if="!analysing && analysis && analysis.resource_type === 'image'" :src="`/${analysis.output_file}`">
+                <img class="ui fluid image" v-if="!analysing && analysis && analysis.resource_type === 'image'" :src="`${analysis.output_file}`">
                 <video
                     muted
                     controls
