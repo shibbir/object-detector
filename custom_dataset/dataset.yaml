@@ -1,0 +1,9 @@
+path: xxx
+train: xxx
+val: xxx
+
+names:
+    0: cycle road sign
+    1: autobahn entry sign
+    2: autobahn exit sign
+    3: give way sign

@@ -1,10 +1,11 @@
+import os
+import cv2
 import uuid
-import os, shutil
 from dotenv import load_dotenv
 import cloudinary, cloudinary.api
 from cloudinary.uploader import upload, destroy
 from ultralytics import YOLO, RTDETR, YOLOWorld
-from fastapi import FastAPI, UploadFile
+from fastapi import FastAPI, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
@@ -15,7 +16,7 @@ app.add_middleware(
     allow_origins=["http://localhost", "http://localhost:5173"],
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["*"]
 )
 
 cloudinary.config(secure=True)
@@ -89,3 +90,50 @@ async def analyze(asset_id: str, algorithm: str, model_type: str, conf: float, i
         "resource_type": source_file["resource_type"],
         "output_file": output_file
     }
+
+@app.get("/api/analyze-webcam")
+async def analyze_webcam():
+    model = YOLO("yolov8n.pt")
+    cap = cv2.VideoCapture(0)
+    cap.set(3, 640)
+    cap.set(4, 480)
+
+    while True:
+        success, frame = cap.read()
+        if not success:
+            print("Can't receive frame (stream end?). Exiting ...")
+            break
+
+        results = model(frame, stream=True)
+
+        for r in results:
+            boxes = r.boxes
+
+            for box in boxes:
+                x1, y1, x2, y2 = box.xyxy[0]
+                x1, y1, x2, y2 = int(x1), int(y1), int(x2), int(y2)
+
+                cv2.rectangle(frame, (x1, y1), (x2, y2), (255, 0, 255), 3)
+
+                class_name = r.names[box.cls[0].item()]
+                font_scale = 1
+                color = (255, 0, 0)
+                thickness = 2
+                cv2.putText(frame, class_name, [x1, y1], cv2.FONT_HERSHEY_SIMPLEX, font_scale, color, thickness)
+
+        cv2.imshow("Webcam", frame)
+
+        if cv2.waitKey(1) == ord('q'):
+            break
+
+    cap.release()
+    cv2.destroyAllWindows()
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+
+    while True:
+        print("Hello")
+        data = await websocket.receive_text()
+        await websocket.send_text(f"{data}")
