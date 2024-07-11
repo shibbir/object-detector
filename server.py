@@ -1,6 +1,4 @@
-import os
-import cv2
-import uuid
+import os, uuid, cv2, zipfile
 from dotenv import load_dotenv
 import cloudinary, cloudinary.api
 from cloudinary.uploader import upload, destroy
@@ -51,6 +49,7 @@ async def analyze(asset_id: str, algorithm: str, model_type: str, conf: float, i
 
     if algorithm == "YOLOv8":
         model = YOLO(f"{model_type}.pt")
+        # model = YOLO("./runs/detect/train15/weights/best.pt")
 
     if algorithm == "RT-DETR":
         model = RTDETR(f"{model_type}.pt")
@@ -68,8 +67,10 @@ async def analyze(asset_id: str, algorithm: str, model_type: str, conf: float, i
 
     if(source_file["resource_type"] == "video"):
         results = model(source_file["secure_url"], conf=conf, iou=iou, save=True, project="output", name=source_file["asset_id"])
-        response = upload(f"output/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.avi", folder="output", resource_type="video")
-        output_file = response["secure_url"].replace("avi", "mp4")
+        response = upload(f"output/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.mp4", folder="output", resource_type="video")
+        # output_file = response["secure_url"].replace("avi", "mp4")
+        output_file = response["secure_url"]
+        # output_file = f"/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.mp4"
         os.remove(f"{source_file['public_id'].split('/')[1]}.{source_file['format']}")
 
     for box in results[0].boxes:
@@ -137,3 +138,30 @@ async def websocket_endpoint(websocket: WebSocket):
         print("Hello")
         data = await websocket.receive_text()
         await websocket.send_text(f"{data}")
+
+@app.get("/api/train-model")
+async def train_model(pretrained_weight: str, epochs: int):
+    model = YOLO(pretrained_weight)
+
+    model.train(
+        data="./custom_datasets/dataset.yaml",
+        epochs=epochs,
+        imgsz=640,
+        device="cpu"
+    )
+
+@app.get("/api/datasets")
+async def get_datasets():
+    files = []
+    for entry in os.scandir("./custom_datasets/"):
+        if entry.name.endswith(".zip"):
+            files.append(entry.name)
+
+    return files
+
+@app.post("/api/datasets")
+async def upload_dataset(file: UploadFile):
+    with zipfile.ZipFile(file.file, "r") as zip_ref:
+        zip_ref.extractall(f"custom_datasets/{file.filename}")
+
+    return file.filename

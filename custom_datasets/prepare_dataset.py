@@ -1,0 +1,19 @@
+import glob
+
+def change_class(directory_path: str, class_index: int):
+    for file_path in glob.glob(f"{directory_path}/**/*.txt", recursive=True):
+        new_lines = []
+
+        with open(file_path, "r") as file:
+            for line in file.readlines():
+                split_line = line.split(" ")
+                split_line[0] = str(class_index)
+                new_lines.append(" ".join(split_line))
+
+        with open(file_path, "w") as file:
+            file.writelines(new_lines)
+
+change_class("./custom_datasets/bicycle.zip", 12)
+change_class("./custom_datasets/give-way-sign.zip", 4)
+change_class("./custom_datasets/autobahn-entry-sign.zip", 23)
+change_class("./custom_datasets/autobahn-exit-sign.zip", 24)

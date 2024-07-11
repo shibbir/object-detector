@@ -1,0 +1,33 @@
+path: ./custom_datasets/autobahn-exit-sign.zip
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 25
+names: [
+    'Autovelox',
+    'Car braking',
+    'Cycle crossing',
+    'Cyclist',
+    'Give way',
+    'No entry',
+    'Pedestrian crossing',
+    'Person',
+    'Roadworks',
+    'Semaphore',
+    'Speed limit 20',
+    'Speed limit 30',
+    'Speed limit 40',
+    'Speed limit 50',
+    'Speed limit 60',
+    'Speed limit 70',
+    'Speed limit 80',
+    'Speed limit 90',
+    'Speed limit 100',
+    'Speed limit 120',
+    'Speed limit 130',
+    'Stop',
+    'Bicycle',
+    'Autobahn entry',
+    'Autobahn exit'
+]
