@@ -22,12 +22,12 @@ $ pip install -r requirements.txt
 $ fastapi dev server.py
 ```
 
-## Train YOLO model with custom dataset from Label Studio
+## Train YOLO model with custom dataset
 
 ```bash
 # Prepare dataset
-$ python custom_datasets/prepare_dataset.py
+$ python scripts/prepare_dataset.py
 
 # Train the model
-$ python custom_datasets/train.py <pretrained or a new model>
+$ python scripts/train.py <pretrained or a new model>
 ```

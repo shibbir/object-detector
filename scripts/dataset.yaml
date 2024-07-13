@@ -1,4 +1,4 @@
-path: ./custom_datasets/autobahn-exit-sign.zip
+path: ./prepared_dataset
 train: train/images
 val: valid/images
 test: test/images

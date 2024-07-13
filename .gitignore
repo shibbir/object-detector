@@ -172,5 +172,4 @@ output
 
 simple_images/
 .DS_Store
-autobahn-entry-sign.zip/
-autobahn-exit-sign.zip/
+custom_datasets/

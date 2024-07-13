@@ -1,4 +1,4 @@
-import os, uuid, cv2, zipfile
+import os, uuid, cv2, aiofiles, shutil
 from dotenv import load_dotenv
 import cloudinary, cloudinary.api
 from cloudinary.uploader import upload, destroy
@@ -144,24 +144,35 @@ async def train_model(pretrained_weight: str, epochs: int):
     model = YOLO(pretrained_weight)
 
     model.train(
-        data="./custom_datasets/dataset.yaml",
+        data="./scripts/dataset.yaml",
         epochs=epochs,
-        imgsz=640,
-        device="cpu"
+        imgsz=640
     )
 
 @app.get("/api/datasets")
 async def get_datasets():
     files = []
-    for entry in os.scandir("./custom_datasets/"):
-        if entry.name.endswith(".zip"):
-            files.append(entry.name)
+
+    if(os.path.isdir("./custom_datasets/")):
+        for entry in os.scandir("./custom_datasets/"):
+            if entry.name.endswith(".zip"):
+                files.append(entry.name)
 
     return files
 
 @app.post("/api/datasets")
 async def upload_dataset(file: UploadFile):
-    with zipfile.ZipFile(file.file, "r") as zip_ref:
-        zip_ref.extractall(f"custom_datasets/{file.filename}")
+    try:
+        async with aiofiles.open(file.filename, "wb") as f:
+            while contents := await file.read(1024 * 1024):
+                await f.write(contents)
+    except Exception:
+        return {"message": "There was an error uploading the file"}
+    finally:
+        await file.close()
+        if not os.path.isdir("./custom_datasets/"):
+            os.mkdir("./custom_datasets/")
+        shutil.copy2(file.filename, "./custom_datasets/")
+        os.remove(file.filename)
 
     return file.filename
