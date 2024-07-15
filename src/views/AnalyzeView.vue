@@ -67,29 +67,29 @@ const algorithms = [
         value: "YOLOv8",
         label: "YOLOv8 (You Only Look Once)",
         models: [
-            { label: "YOLOv8n", value: "yolov8n" },
-            { label: "YOLOv8s", value: "yolov8s" },
-            { label: "YOLOv8m", value: "yolov8m" },
-            { label: "YOLOv8l", value: "yolov8l" },
-            { label: "YOLOv8x", value: "yolov8x" }
+            { label: "YOLOv8n", value: "yolov8n.pt" },
+            { label: "YOLOv8s", value: "yolov8s.pt" },
+            { label: "YOLOv8m", value: "yolov8m.pt" },
+            { label: "YOLOv8l", value: "yolov8l.pt" },
+            { label: "YOLOv8x", value: "yolov8x.pt" }
         ]
     },
     {
         value: "RT-DETR",
         label: "RT-DETR (Realtime Detection Transformer)",
         models: [
-            { label: "RT-DETR Large", value: "rtdetr-l" },
-            { label: "RT-DETR Extra-Large", value: "rtdetr-x" }
+            { label: "RT-DETR Large", value: "rtdetr-l.pt" },
+            { label: "RT-DETR Extra-Large", value: "rtdetr-x.pt" }
         ]
     },
     {
         value: "YOLO-World",
         label: "YOLO-World (Real-Time Open-Vocabulary Object Detection)",
         models: [
-            { label: "YOLOv8s-worldv2", value: "yolov8s-worldv2" },
-            { label: "YOLOv8m-worldv2", value: "yolov8m-worldv2" },
-            { label: "YOLOv8l-worldv2", value: "yolov8l-worldv2" },
-            { label: "YOLOv8x-worldv2", value: "yolov8x-worldv2" }
+            { label: "YOLOv8s-worldv2", value: "yolov8s-worldv2.pt" },
+            { label: "YOLOv8m-worldv2", value: "yolov8m-worldv2.pt" },
+            { label: "YOLOv8l-worldv2", value: "yolov8l-worldv2.pt" },
+            { label: "YOLOv8x-worldv2", value: "yolov8x-worldv2.pt" }
         ]
     }
 ];
