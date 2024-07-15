@@ -7,6 +7,7 @@ const route = useRoute();
 const original_file = ref(null);
 const analysis = ref(null);
 const analysing = ref(false);
+const file = ref(null);
 const algorithm = ref(null);
 const model = ref(null);
 const conf = ref(0.5);
@@ -71,7 +72,8 @@ const algorithms = [
             { label: "YOLOv8s", value: "yolov8s.pt" },
             { label: "YOLOv8m", value: "yolov8m.pt" },
             { label: "YOLOv8l", value: "yolov8l.pt" },
-            { label: "YOLOv8x", value: "yolov8x.pt" }
+            { label: "YOLOv8x", value: "yolov8x.pt" },
+            { label: "Custom", value: "yolo-custom" }
         ]
     },
     {
@@ -104,7 +106,15 @@ const analyze = async() => {
     analysing.value = true;
     analysis.value = null;
 
-    axios.get(`${import.meta.env.VITE_OBJECT_DETECTOR_SERVICE_URL}/api/analyze/${route.params.id}?algorithm=${algorithm.value}&model_type=${model.value}&conf=${conf.value}&iou=${iou.value}`).then(async ({ data }) => {
+    const formData = new FormData();
+    formData.append("algorithm", algorithm.value);
+    formData.append("model_type", model.value);
+    formData.append("conf", conf.value);
+    formData.append("iou", iou.value);
+
+    if(file.value) formData.append("file", file.value.files[0]);
+
+    axios.post(`${import.meta.env.VITE_OBJECT_DETECTOR_SERVICE_URL}/api/analyze/${route.params.id}`, formData).then(async ({ data }) => {
         analysis.value = data;
         analysing.value = false;
 
@@ -154,6 +164,10 @@ const analyze = async() => {
                     </div>
                 </div>
             </div>
+            <div class="ui file input" v-if="model === 'yolo-custom'">
+                <input type="file" ref="file" accept=".pt">
+            </div>
+            <div class="ui hidden divider"></div>
         </div>
 
         <div class="ui form">
