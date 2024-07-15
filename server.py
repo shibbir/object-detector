@@ -1,9 +1,10 @@
 import os, uuid, cv2, aiofiles, shutil
+from typing import Annotated
 from dotenv import load_dotenv
 import cloudinary, cloudinary.api
 from cloudinary.uploader import upload, destroy
 from ultralytics import YOLO, RTDETR, YOLOWorld
-from fastapi import FastAPI, UploadFile, WebSocket
+from fastapi import FastAPI, File, Form, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
@@ -41,21 +42,26 @@ async def destroy_file(asset_id: str):
     file = cloudinary.api.resource_by_asset_id(asset_id)
     destroy(file["public_id"], resource_type=file["resource_type"], invalidate=True)
 
-@app.get("/api/analyze/{asset_id}")
-async def analyze(asset_id: str, algorithm: str, model_type: str, conf: float, iou: float):
+@app.post("/api/analyze/{asset_id}")
+async def analyze(asset_id: str, algorithm: Annotated[str, Form()], model_type: Annotated[str, Form()], conf: Annotated[float, Form()], iou: Annotated[float, Form()], file: Annotated[UploadFile, File()] = None):
     source_file = cloudinary.api.resource_by_asset_id(asset_id)
     output_file = None
     predictions = []
 
     if algorithm == "YOLOv8":
-        model = YOLO(f"{model_type}.pt")
-        # model = YOLO("./runs/detect/train15/weights/best.pt")
+        if(model_type == "yolo-custom"):
+            contents = file.file.read()
+            with open(file.filename, 'wb') as f:
+                f.write(contents)
+            model = YOLO(file.filename)
+        else:
+            model = YOLO(model_type)
 
     if algorithm == "RT-DETR":
-        model = RTDETR(f"{model_type}.pt")
+        model = RTDETR(model_type)
 
     if algorithm == "YOLO-World":
-        model = YOLOWorld(f"{model_type}.pt")
+        model = YOLOWorld(model_type)
 
     if(source_file["resource_type"] == "image"):
         output_file = f"{uuid.uuid4()}.jpg"

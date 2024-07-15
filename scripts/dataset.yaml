@@ -4,30 +4,29 @@ val: valid/images
 test: test/images
 
 nc: 25
-names: [
-    'Autovelox',
-    'Car braking',
-    'Cycle crossing',
-    'Cyclist',
-    'Give way',
-    'No entry',
-    'Pedestrian crossing',
-    'Person',
-    'Roadworks',
-    'Semaphore',
-    'Speed limit 20',
-    'Speed limit 30',
-    'Speed limit 40',
-    'Speed limit 50',
-    'Speed limit 60',
-    'Speed limit 70',
-    'Speed limit 80',
-    'Speed limit 90',
-    'Speed limit 100',
-    'Speed limit 120',
-    'Speed limit 130',
-    'Stop',
-    'Bicycle',
-    'Autobahn entry',
-    'Autobahn exit'
-]
+names:
+    0: Autovelox
+    1: Car braking
+    2: Cycle crossing
+    3: Cyclist
+    4: Give way
+    5: No entry
+    6: Pedestrian crossing
+    7: Person
+    8: Roadworks
+    9: Semaphore
+    10: Speed limit 20
+    11: Speed limit 30
+    12: Speed limit 40
+    13: Speed limit 50
+    14: Speed limit 60
+    15: Speed limit 70
+    16: Speed limit 80
+    17: Speed limit 90
+    18: Speed limit 100
+    19: Speed limit 120
+    20: Speed limit 130
+    21: Stop
+    22: Bicycle
+    23: Autobahn entry
+    24: Autobahn exit

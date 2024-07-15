@@ -20,7 +20,7 @@ def change_class(zip_file: str, class_index: int):
         shutil.copytree(f"./custom_datasets/unzipped_{class_index}", "./custom_datasets/prepared_dataset", ignore=shutil.ignore_patterns("*.yaml"), dirs_exist_ok=True)
         shutil.rmtree(f"./custom_datasets/unzipped_{class_index}")
 
-change_class("./custom_datasets/bicycle.zip", 12)
 change_class("./custom_datasets/give-way-sign.zip", 4)
+change_class("./custom_datasets/bicycle.zip", 22)
 change_class("./custom_datasets/autobahn-entry-sign.zip", 23)
 change_class("./custom_datasets/autobahn-exit-sign.zip", 24)
