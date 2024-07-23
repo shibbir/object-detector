@@ -5,6 +5,8 @@ model = YOLO(sys.argv[1])
 
 model.train(
     data="./scripts/dataset.yaml",
-    epochs=10,
-    imgsz=640
+    epochs=50,
+    imgsz=640,
+    cache=True,
+    batch=-1
 )

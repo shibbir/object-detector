@@ -46,7 +46,6 @@ async def destroy_file(asset_id: str):
 async def analyze(asset_id: str, algorithm: Annotated[str, Form()], model_type: Annotated[str, Form()], conf: Annotated[float, Form()], iou: Annotated[float, Form()], file: Annotated[UploadFile, File()] = None):
     source_file = cloudinary.api.resource_by_asset_id(asset_id)
     output_file = None
-    predictions = []
 
     if algorithm == "YOLOv8":
         if(model_type == "yolo-custom"):
@@ -79,13 +78,6 @@ async def analyze(asset_id: str, algorithm: Annotated[str, Form()], model_type: 
         # output_file = f"/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.mp4"
         os.remove(f"{source_file['public_id'].split('/')[1]}.{source_file['format']}")
 
-    for box in results[0].boxes:
-        predictions.append({
-            "object_type": results[0].names[box.cls[0].item()],
-            "probability": round(box.conf[0].item(), 2),
-            "coordinates": box.xyxy[0].tolist()
-        })
-
     return {
         "settings": {
             "algorithm": algorithm,
@@ -93,7 +85,6 @@ async def analyze(asset_id: str, algorithm: Annotated[str, Form()], model_type: 
             "conf": conf,
             "iou": iou
         },
-        "predictions": predictions,
         "resource_type": source_file["resource_type"],
         "output_file": output_file
     }
