@@ -1,7 +1,7 @@
 <script setup>
 import axios from "axios";
 import { useRoute } from "vue-router";
-import { ref, onMounted, reactive } from "vue";
+import { ref, onMounted } from "vue";
 
 const route = useRoute();
 const original_file = ref(null);
@@ -12,56 +12,6 @@ const algorithm = ref(null);
 const model = ref(null);
 const conf = ref(0.5);
 const iou = ref(0.5);
-
-const pie_chart = reactive({
-    chart: { type: "pie" },
-    title: { text: "Object Classification" },
-    series: [{
-        name: "Confidence Score",
-        data: []
-    }],
-    credits: { enabled: false },
-    legend: { enabled: false }
-});
-
-const bar_chart = reactive({
-    chart: { type: "bar" },
-    title: { text: "Object Classification with Confidence Score" },
-    xAxis: {
-        categories: [],
-        title: {
-            text: null
-        },
-        gridLineWidth: 1,
-        lineWidth: 0
-    },
-    yAxis: {
-        min: 0,
-        title: {
-            text: "Probability",
-            align: "high"
-        },
-        labels: {
-            overflow: "justify"
-        },
-        gridLineWidth: 0
-    },
-    plotOptions: {
-        bar: {
-            borderRadius: "50%",
-            dataLabels: {
-                enabled: true
-            },
-            groupPadding: 0
-        }
-    },
-    series: [{
-        name: "Confidence Score",
-        data: []
-    }],
-    credits: { enabled: false },
-    legend: { enabled: false }
-});
 
 const algorithms = [
     {
@@ -117,20 +67,6 @@ const analyze = async() => {
     axios.post(`${import.meta.env.VITE_OBJECT_DETECTOR_SERVICE_URL}/api/analyze/${route.params.id}`, formData).then(async ({ data }) => {
         analysis.value = data;
         analysing.value = false;
-
-        pie_chart.series[0].data = [];
-        bar_chart.xAxis.categories = [];
-        bar_chart.series[0].data = [];
-
-        data.predictions.forEach(p => {
-            pie_chart.series[0].data.push({
-                name: p.object_type,
-                y: p.probability
-            });
-
-            bar_chart.xAxis.categories.push(p.object_type);
-            bar_chart.series[0].data.push(p.probability);
-        });
     });
 };
 </script>
@@ -227,14 +163,4 @@ const analyze = async() => {
             </div>
         </div>
     </div>
-
-    <template v-if="!analysing && analysis">
-        <div class="ui raised segment">
-            <highcharts :options="pie_chart"></highcharts>
-        </div>
-
-        <div class="ui raised segment">
-            <highcharts :options="bar_chart"></highcharts>
-        </div>
-    </template>
 </template>
