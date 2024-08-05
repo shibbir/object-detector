@@ -47,7 +47,7 @@ async def analyze(asset_id: str, algorithm: Annotated[str, Form()], model_type: 
     source_file = cloudinary.api.resource_by_asset_id(asset_id)
     output_file = None
 
-    if algorithm == "YOLOv8":
+    if algorithm == "YOLOv8" or algorithm == "YOLOv9":
         if(model_type == "yolo-custom"):
             contents = file.file.read()
             with open(file.filename, 'wb') as f:
