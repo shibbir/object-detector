@@ -16,13 +16,25 @@ const iou = ref(0.5);
 const algorithms = [
     {
         value: "YOLOv8",
-        label: "YOLOv8 (You Only Look Once)",
+        label: "YOLOv8",
         models: [
             { label: "YOLOv8n", value: "yolov8n.pt" },
             { label: "YOLOv8s", value: "yolov8s.pt" },
             { label: "YOLOv8m", value: "yolov8m.pt" },
             { label: "YOLOv8l", value: "yolov8l.pt" },
             { label: "YOLOv8x", value: "yolov8x.pt" },
+            { label: "Custom", value: "yolo-custom" }
+        ]
+    },
+    {
+        value: "YOLOv9",
+        label: "YOLOv9",
+        models: [
+            { label: "YOLOv9t", value: "yolov9t.pt" },
+            { label: "YOLOv9s", value: "yolov9s.pt" },
+            { label: "YOLOv9m", value: "yolov9m.pt" },
+            { label: "YOLOv9c", value: "yolov9c.pt" },
+            { label: "YOLOv9e", value: "yolov9e.pt" },
             { label: "Custom", value: "yolo-custom" }
         ]
     },
@@ -87,7 +99,7 @@ const analyze = async() => {
         <div class="ui hidden divider"></div>
 
         <div class="ui grid">
-            <div class="five wide column" v-for="x in algorithms">
+            <div class="four wide column" v-for="x in algorithms">
                 <div class="ui form">
                     <div class="grouped fields">
                         <label>{{ x.label }}</label>
