@@ -3,7 +3,7 @@ train: train/images
 val: valid/images
 test: test/images
 
-nc: 25
+nc: 24
 names:
     0: Autovelox
     1: Car braking
@@ -27,6 +27,5 @@ names:
     19: Speed limit 120
     20: Speed limit 130
     21: Stop
-    22: Bicycle
-    23: Autobahn entry
-    24: Autobahn exit
+    22: Autobahn entry
+    23: Autobahn exit
