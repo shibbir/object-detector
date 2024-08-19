@@ -1,5 +1,6 @@
+aiofiles==24.1.0
 cloudinary==1.40.0
 fastapi==0.111.0
 python-dotenv==1.0.1
 python-multipart==0.0.9
-ultralytics==8.2.78
+ultralytics==8.2.79

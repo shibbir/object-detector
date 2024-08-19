@@ -8,5 +8,6 @@ model.train(
     epochs=40,
     imgsz=640,
     cache=True,
-    batch=-1
+    batch=-1,
+    device="cpu"
 )
