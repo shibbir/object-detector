@@ -169,6 +169,7 @@ rtdetr-x_openvino_model/
 *.pt
 *.onnx
 output
+static
 
 simple_images/
 .DS_Store

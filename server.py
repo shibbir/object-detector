@@ -1,4 +1,4 @@
-import os, uuid, cv2, aiofiles, shutil
+import os, uuid, cv2, aiofiles, shutil, platform
 from typing import Annotated
 from dotenv import load_dotenv
 import cloudinary, cloudinary.api
@@ -7,8 +7,13 @@ from ultralytics import YOLO, RTDETR, YOLOWorld
 from fastapi import FastAPI, File, Form, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 
+from fastapi.staticfiles import StaticFiles
+from moviepy.editor import VideoFileClip
+
 load_dotenv()
 app = FastAPI()
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 app.add_middleware(
     CORSMiddleware,
@@ -71,11 +76,14 @@ async def analyze(asset_id: str, algorithm: Annotated[str, Form()], model_type: 
         output_file = response["secure_url"]
 
     if(source_file["resource_type"] == "video"):
-        results = model(source_file["secure_url"], conf=conf, iou=iou, save=True, project="output", name=source_file["asset_id"])
-        response = upload(f"output/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.mp4", folder="output", resource_type="video")
-        # output_file = response["secure_url"].replace("avi", "mp4")
-        output_file = response["secure_url"]
-        # output_file = f"/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.mp4"
+        results = model(source_file["secure_url"], conf=conf, iou=iou, save=True, project="static", name=source_file["asset_id"])
+        output_path = f"static/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.mp4"
+
+        if(platform.system() == "Windows"):
+            video = VideoFileClip(f"static/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.avi")
+            video.write_videofile(output_path)
+
+        output_file = f"http://127.0.0.1:8000/{output_path}"
         os.remove(f"{source_file['public_id'].split('/')[1]}.{source_file['format']}")
 
     return {
