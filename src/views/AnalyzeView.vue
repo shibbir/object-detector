@@ -23,7 +23,7 @@ const algorithms = [
             { label: "YOLOv8m", value: "yolov8m.pt" },
             { label: "YOLOv8l", value: "yolov8l.pt" },
             { label: "YOLOv8x", value: "yolov8x.pt" },
-            { label: "Custom", value: "yolo-custom" }
+            { label: "Custom Pre-Trained Model", value: "yolo-custom" }
         ]
     },
     {
@@ -34,8 +34,29 @@ const algorithms = [
             { label: "YOLOv9s", value: "yolov9s.pt" },
             { label: "YOLOv9m", value: "yolov9m.pt" },
             { label: "YOLOv9c", value: "yolov9c.pt" },
-            { label: "YOLOv9e", value: "yolov9e.pt" },
-            { label: "Custom", value: "yolo-custom" }
+            { label: "YOLOv9e", value: "yolov9e.pt" }
+        ]
+    },
+    {
+        value: "YOLOv10",
+        label: "YOLOv10",
+        models: [
+            { label: "YOLOv10n", value: "yolov10n.pt" },
+            { label: "YOLOv10s", value: "yolov10s.pt" },
+            { label: "YOLOv10m", value: "yolov10m.pt" },
+            { label: "YOLOv10l", value: "yolov10l.pt" },
+            { label: "YOLOv10x", value: "yolov10x.pt" }
+        ]
+    },
+    {
+        value: "YOLO11",
+        label: "YOLO11",
+        models: [
+            { label: "YOLO11n", value: "yolo11n.pt" },
+            { label: "YOLO11s", value: "yolo11s.pt" },
+            { label: "YOLO11m", value: "yolo11m.pt" },
+            { label: "YOLO11l", value: "yolo11l.pt" },
+            { label: "YOLO11x", value: "yolo11x.pt" }
         ]
     },
     {
@@ -115,8 +136,9 @@ const analyze = async() => {
             <div class="ui file input" v-if="model === 'yolo-custom'">
                 <input type="file" ref="file" accept=".pt">
             </div>
-            <div class="ui hidden divider"></div>
         </div>
+
+        <div class="ui hidden divider"></div>
 
         <div class="ui form">
             <div class="fields">
@@ -136,13 +158,12 @@ const analyze = async() => {
                         </select>
                     </div>
                 </div>
+                <div class="field">
+                    <button type="button" class="ui green button" :disabled="!model" @click="analyze">Analyze</button>
+                    <button type="button" class="ui button">Reset</button>
+                </div>
             </div>
         </div>
-
-        <div class="ui hidden divider"></div>
-
-        <button type="button" class="ui green button" :disabled="!model" @click="analyze">Analyze</button>
-        <button type="button" class="ui button">Reset</button>
 
         <div class="ui hidden divider"></div>
 
