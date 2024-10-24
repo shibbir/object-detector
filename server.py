@@ -1,14 +1,13 @@
-import os, uuid, cv2, aiofiles, shutil, platform
+import os, uuid, aiofiles, shutil, platform
 from typing import Annotated
 from dotenv import load_dotenv
 import cloudinary, cloudinary.api
+from moviepy.editor import VideoFileClip
 from cloudinary.uploader import upload, destroy
 from ultralytics import YOLO, RTDETR, YOLOWorld
-from fastapi import FastAPI, File, Form, UploadFile, WebSocket
-from fastapi.middleware.cors import CORSMiddleware
-
 from fastapi.staticfiles import StaticFiles
-from moviepy.editor import VideoFileClip
+from fastapi import FastAPI, File, Form, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
 app = FastAPI()
@@ -68,22 +67,23 @@ async def analyze(asset_id: str, algorithm: Annotated[str, Form()], model_type: 
         model = YOLOWorld(model_type)
 
     if(source_file["resource_type"] == "image"):
-        output_file = f"{uuid.uuid4()}.jpg"
+        output_file = f"static/{uuid.uuid4()}.jpg"
         results = model([source_file["secure_url"]], conf=conf, iou=iou)
         results[0].save(filename=output_file)
-        response = upload(output_file, folder="output", resource_type="image")
-        os.remove(output_file)
-        output_file = response["secure_url"]
 
     if(source_file["resource_type"] == "video"):
         results = model(source_file["secure_url"], conf=conf, iou=iou, save=True, project="static", name=source_file["asset_id"])
-        output_path = f"static/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.mp4"
+        output_file = f"static/{uuid.uuid4()}.mp4"
 
         if(platform.system() == "Windows"):
             video = VideoFileClip(f"static/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.avi")
-            video.write_videofile(output_path)
+            video.write_videofile(output_file)
 
-        output_file = f"http://127.0.0.1:8000/{output_path}"
+        if(platform.system() == "Darwin"):
+            video = VideoFileClip(f"static/{source_file['asset_id']}/{source_file['public_id'].split('/')[1]}.mp4")
+            video.write_videofile(output_file)
+
+        shutil.rmtree(f"static/{source_file['asset_id']}")
         os.remove(f"{source_file['public_id'].split('/')[1]}.{source_file['format']}")
 
     return {
@@ -94,55 +94,8 @@ async def analyze(asset_id: str, algorithm: Annotated[str, Form()], model_type: 
             "iou": iou
         },
         "resource_type": source_file["resource_type"],
-        "output_file": output_file
+        "output_file": f"http://127.0.0.1:8000/{output_file}"
     }
-
-@app.get("/api/analyze-webcam")
-async def analyze_webcam():
-    model = YOLO("yolov8n.pt")
-    cap = cv2.VideoCapture(0)
-    cap.set(3, 640)
-    cap.set(4, 480)
-
-    while True:
-        success, frame = cap.read()
-        if not success:
-            print("Can't receive frame (stream end?). Exiting ...")
-            break
-
-        results = model(frame, stream=True)
-
-        for r in results:
-            boxes = r.boxes
-
-            for box in boxes:
-                x1, y1, x2, y2 = box.xyxy[0]
-                x1, y1, x2, y2 = int(x1), int(y1), int(x2), int(y2)
-
-                cv2.rectangle(frame, (x1, y1), (x2, y2), (255, 0, 255), 3)
-
-                class_name = r.names[box.cls[0].item()]
-                font_scale = 1
-                color = (255, 0, 0)
-                thickness = 2
-                cv2.putText(frame, class_name, [x1, y1], cv2.FONT_HERSHEY_SIMPLEX, font_scale, color, thickness)
-
-        cv2.imshow("Webcam", frame)
-
-        if cv2.waitKey(1) == ord('q'):
-            break
-
-    cap.release()
-    cv2.destroyAllWindows()
-
-@app.websocket("/ws")
-async def websocket_endpoint(websocket: WebSocket):
-    await websocket.accept()
-
-    while True:
-        print("Hello")
-        data = await websocket.receive_text()
-        await websocket.send_text(f"{data}")
 
 @app.get("/api/train-model")
 async def train_model(pretrained_weight: str, epochs: int):
