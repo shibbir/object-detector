@@ -53,4 +53,4 @@ def change_class(zip_file: str):
 # change_class_by_id("./custom_datasets/autobahn-entry-sign.zip", 22)
 # change_class_by_id("./custom_datasets/autobahn-exit-sign.zip", 23)
 
-change_class("./custom_datasets/roboflow-export-yolov8_v14.zip")
+change_class("./custom_datasets/roboflow_export.zip")

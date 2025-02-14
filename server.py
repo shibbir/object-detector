@@ -2,7 +2,7 @@ import os, uuid, aiofiles, shutil, platform
 from typing import Annotated
 from dotenv import load_dotenv
 import cloudinary, cloudinary.api
-from moviepy.editor import VideoFileClip
+from moviepy import VideoFileClip
 from cloudinary.uploader import upload, destroy
 from ultralytics import YOLO, RTDETR, YOLOWorld
 from fastapi.staticfiles import StaticFiles
